@@ -220,3 +220,30 @@ check through `127.0.0.1:5173/ws` replaying `seq` 1605–1606 before live `seq`
 1607 with 8 ms observed delivery latency. Created `docs/REALTIME.md` and updated
 `PLAN.md`, `README.md`, `SETUP.md` and `CRICKET.md`. Next start Phase 4
 predictions, locking and leaderboard scoring.
+
+## 27 · Phase 4 complete
+
+Added `PredictionBucket` (`0-5`, `6-10`, `11+`) and `Prediction` to
+`server/prisma/schema.prisma`, reviewed and applied migration
+`20261227181507_predictions`, and regenerated the Prisma client.
+
+Implemented `server/src/cricket/predictions.ts` with `Match` `FOR UPDATE` row
+locking serialized with `recordDelivery`, unique constraint enforcement per
+`(matchId, cycle, innings, over, userId)`, atomic over-end scoring (`10` exact,
+`3` adjacent, `0` miss) inside `deliveries.ts` (including mid-over innings
+completions), and routes `POST /api/matches/:id/predictions`,
+`GET /api/matches/:id/predictions` and `GET /api/matches/:id/leaderboard` in
+`server/src/cricket/routes.ts`. Added shared types in `shared/src/index.ts`.
+
+Built `client/src/Predictions.tsx` and updated `client/src/App.tsx`,
+`client/src/Account.tsx`, `client/src/Scoreboard.tsx` and `client/src/session.ts`
+to lift shared session and live match state, display open/locked overs, submit
+predictions with automatic token refresh, and update the leaderboard live when
+overs finish over WebSocket.
+
+Ran `npm test` (6 files, 21 tests passed, including 4 integration tests in
+`server/tests/predictions.test.ts`), `npm run build` (server `tsc` and client
+`tsc --noEmit && vite build` passed), and `prisma validate` / `migrate diff`
+(no drift). Created `docs/PREDICTIONS.md` and updated `PLAN.md` and
+`README.md`. Next start Phase 5 real-time fan chat with rate limits and AI
+moderation.

@@ -1,5 +1,5 @@
 import type { Ball, MatchScore } from "@krikbuzz/shared";
-import { useLiveMatch, type LiveConnectionStatus } from "./useLiveMatch";
+import type { LiveConnectionStatus } from "./useLiveMatch";
 
 function outcome(ball: Ball) {
   if (ball.isWicket) return "Bowled";
@@ -23,9 +23,13 @@ const badgeLabel: Record<LiveConnectionStatus, string> = {
   reconnecting: "Last score · Reconnecting",
 };
 
-export function Scoreboard() {
-  const { match, status, error } = useLiveMatch("demo");
+type ScoreboardProps = {
+  match: MatchScore | undefined;
+  status: LiveConnectionStatus;
+  error: string;
+};
 
+export function Scoreboard({ match, status, error }: ScoreboardProps) {
   if (!match) return <p role="status">{error || "Loading match…"}</p>;
 
   return (

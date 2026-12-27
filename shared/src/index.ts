@@ -58,3 +58,26 @@ export type AuthResponse = {
   token: string;
   user: PublicUser;
 };
+
+export type PredictionBucket = "0-5" | "6-10" | "11+";
+
+export type PredictionItem = {
+  id: string;
+  matchId: string;
+  cycle: number;
+  innings: number;
+  over: number;
+  bucket: PredictionBucket;
+  points: number | null;
+  createdAt: string;
+};
+
+export type LeaderboardEntry = {
+  rank: number;
+  userId: string;
+  name: string;
+  points: number;
+  exactCount: number;
+  adjacentCount: number;
+  scoredCount: number;
+};

@@ -56,6 +56,7 @@ send POST /api/matches/demo/simulate. Each successful request adds one ball.
 - [User model, authentication and permission checks](docs/AUTH.md)
 - [Cricket scoring, storage and simulator](docs/CRICKET.md)
 - [WebSocket hub, replay and browser updates](docs/REALTIME.md)
+- [Over predictions, locking and leaderboard](docs/PREDICTIONS.md)
 - [Assessment contract and acceptance checks](docs/REQUIREMENTS.md)
 - [Implementation roadmap](docs/PLAN.md)
 - [Progress, checks and next steps](docs/PROGRESS.md)

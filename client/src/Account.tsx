@@ -1,21 +1,19 @@
-import { useEffect, useState, type FormEvent } from "react";
-import { authPost, authorizedRequest, restoreSession } from "./session";
+import { useState, type FormEvent } from "react";
+import { authPost, authorizedRequest } from "./session";
 import type { AuthResponse } from "@krikbuzz/shared";
 
-export function Account() {
+type AccountProps = {
+  session: AuthResponse | null;
+  restoring: boolean;
+  restoreError: string;
+  onSessionChange: (session: AuthResponse | null) => void;
+};
+
+export function Account({ session, restoring, restoreError, onSessionChange }: AccountProps) {
   const [isSignup, setIsSignup] = useState(false);
-  const [session, setSession] = useState<AuthResponse | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [restoring, setRestoring] = useState(true);
-
-  useEffect(() => {
-    restoreSession()
-      .then(setSession)
-      .catch(() => setError("Could not restore your session. Reload to retry."))
-      .finally(() => setRestoring(false));
-  }, []);
 
   async function signOut() {
     setBusy(true);
@@ -24,7 +22,7 @@ export function Account() {
     try {
       const response = await authPost("logout");
       if (!response.ok) throw new Error("Logout failed");
-      setSession(null);
+      onSessionChange(null);
       setIsSignup(false);
     } catch {
       setError("Could not confirm sign out. Try again.");
@@ -46,7 +44,7 @@ export function Account() {
         setError(data.error ?? "Unable to sign in.");
         return;
       }
-      setSession(data);
+      onSessionChange(data);
       setNotice("");
     } catch {
       setError("Could not reach the server. Please try again.");
@@ -65,19 +63,19 @@ export function Account() {
     try {
       const result = await authorizedRequest(session, url, simulate ? "POST" : "GET");
       if (!result) {
-        setSession(null);
+        onSessionChange(null);
         setError("Your session ended. Please log in again.");
         return;
       }
       const { response, session: current } = result;
-      setSession(current);
+      onSessionChange(current);
       const data = await response.json();
       if (!response.ok) {
         setError(data.error ?? "Request failed.");
       } else if (simulate) {
         setNotice(`Added delivery #${data.ball.seq}`);
       } else {
-        setSession({ token: current.token, user: data.user });
+        onSessionChange({ token: current.token, user: data.user });
         setNotice("Session verified");
       }
     } catch {
@@ -88,6 +86,8 @@ export function Account() {
   }
 
   if (restoring) return <p className="p-6" role="status">Restoring session…</p>;
+
+  const visibleError = error || restoreError;
 
   return (
     <div className="space-y-5 p-6 sm:p-8">
@@ -140,7 +140,7 @@ export function Account() {
           </button>
         </>
       )}
-      {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
+      {visibleError && <p role="alert" className="text-sm text-red-800">{visibleError}</p>}
     </div>
   );
 }

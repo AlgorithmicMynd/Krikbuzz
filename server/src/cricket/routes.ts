@@ -3,6 +3,12 @@ import type { MatchScore } from "@krikbuzz/shared";
 import { database } from "../database.js";
 import { authenticate, requireAdmin } from "../auth/permissions.js";
 import { recordDelivery } from "./deliveries.js";
+import {
+  createPrediction,
+  getMatchLeaderboard,
+  getUserMatchPredictions,
+  predictionSchema,
+} from "./predictions.js";
 import { presentBall } from "./presenter.js";
 import { randomOutcome } from "./simulator.js";
 import { oversPerInnings, scoreboard } from "./scoring.js";
@@ -81,4 +87,46 @@ matchRoutes.post<{ id: string }>("/:id/simulate", authenticate, requireAdmin, as
     return;
   }
   response.json({ ball: presentBall(ball) });
+});
+
+matchRoutes.get<{ id: string }>("/:id/leaderboard", async (request, response) => {
+  const leaderboard = await getMatchLeaderboard(request.params.id);
+  if (!leaderboard) {
+    response.status(404).json({ error: "Match not found." });
+    return;
+  }
+  response.json({ leaderboard });
+});
+
+matchRoutes.get<{ id: string }>("/:id/predictions", authenticate, async (request, response) => {
+  const { sub } = response.locals.access;
+  const result = await getUserMatchPredictions(request.params.id, sub);
+  if (!result) {
+    response.status(404).json({ error: "Match not found." });
+    return;
+  }
+  response.json(result);
+});
+
+matchRoutes.post<{ id: string }>("/:id/predictions", authenticate, async (request, response) => {
+  const parsed = predictionSchema.safeParse(request.body);
+  if (!parsed.success) {
+    response.status(400).json({ error: "innings (1-2), over (1-5) and bucket (0-5, 6-10, 11+) are required." });
+    return;
+  }
+  const { sub } = response.locals.access;
+  const result = await createPrediction(request.params.id, sub, parsed.data);
+  if (result.kind === "not_found") {
+    response.status(404).json({ error: "Match not found." });
+    return;
+  }
+  if (result.kind === "unauthorized") {
+    response.status(401).json({ error: "Account not found." });
+    return;
+  }
+  if (result.kind === "locked" || result.kind === "duplicate") {
+    response.status(409).json({ error: result.message });
+    return;
+  }
+  response.status(201).json({ prediction: result.prediction });
 });

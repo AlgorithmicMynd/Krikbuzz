@@ -1,5 +1,6 @@
 import { database } from "../database.js";
 import { publishBall } from "../realtime/hub.js";
+import { scoreOverPredictions } from "./predictions.js";
 import { presentBall } from "./presenter.js";
 import { matchResult, scoreDelivery, type Outcome } from "./scoring.js";
 
@@ -61,13 +62,19 @@ export async function recordDelivery(matchId: string, outcome: Outcome, schedule
       });
     }
 
-    return tx.ball.create({
+    const created = await tx.ball.create({
       data: {
         matchId, seq: match.lastSeq, cycle, innings: number,
         batterId: batter.id, bowlerId: bowler.id, ...ball,
       },
       include: { batter: true, bowler: true },
     });
+
+    if ((ball.isLegal && ball.legalBalls % 6 === 0) || next.complete) {
+      await scoreOverPredictions(tx, matchId, cycle, number, ball.over);
+    }
+
+    return created;
   });
 
   if (ball) publishBall(presentBall(ball));

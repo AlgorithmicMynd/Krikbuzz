@@ -20,6 +20,7 @@ model User {
   name         String           @db.VarChar(80)
   passwordHash String
   sessions     RefreshSession[]
+  predictions  Prediction[]
   role         Role             @default(fan)
   createdAt    DateTime         @default(now()) @db.Timestamptz(3)
 }
@@ -66,11 +67,12 @@ model Player {
 }
 
 model MatchRun {
-  matchId String
-  match   Match     @relation(fields: [matchId], references: [id], onDelete: Cascade)
-  cycle   Int
-  result  String?
-  innings Innings[]
+  matchId     String
+  match       Match        @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  cycle       Int
+  result      String?
+  innings     Innings[]
+  predictions Prediction[]
 
   @@id([matchId, cycle])
 }
@@ -123,4 +125,29 @@ model Ball {
 enum Extra {
   wide
   noBall
+}
+
+enum PredictionBucket {
+  b0_5     @map("0-5")
+  b6_10    @map("6-10")
+  b11_plus @map("11+")
+}
+
+model Prediction {
+  id        String           @id @default(uuid()) @db.Uuid
+  matchId   String
+  cycle     Int
+  run       MatchRun         @relation(fields: [matchId, cycle], references: [matchId, cycle], onDelete: Cascade)
+  innings   Int
+  over      Int
+  userId    String           @db.Uuid
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bucket    PredictionBucket
+  points    Int?
+  scoredAt  DateTime?        @db.Timestamptz(3)
+  createdAt DateTime         @default(now()) @db.Timestamptz(3)
+
+  @@unique([matchId, cycle, innings, over, userId])
+  @@index([matchId, cycle, innings, over, points])
+  @@index([matchId, userId])
 }

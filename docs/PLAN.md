@@ -7,7 +7,7 @@ Use one npm workspace repository with a React, Vite and Tailwind client, an Expr
 - [x] 2. Model matches, cycles, innings and deliveries. Test scoring, schedule deliveries every 2.5 seconds and persist each update atomically. See [the cricket walkthrough](CRICKET.md).
 - [x] 2.5. Issue 15-minute access JWTs, rotate seven-day refresh sessions, recheck admin authority and restore the browser session. See [authentication](AUTH.md).
 - [x] 3. Replace the HTTP scoreboard polling with ws. Test multiple clients, reconnect during a delivery, duplicate suppression and latency.
-- [ ] 4. Enforce unique predictions per user, match cycle, innings and over. Serialize locking with deliveries and score exactly once.
+- [x] 4. Enforce unique predictions per user, match cycle, innings and over. Serialize locking with deliveries and score exactly once.
 - [ ] 5. Add chat with rate limits, persistence and Gemini moderation. Verify match isolation.
 - [ ] 6. Add asynchronous Gemini commentary and grounded Q&A. Calculate numbers in code and test unavailable data and slow model calls.
 - [ ] 7. Complete the responsive UI, accessibility and failure states across all features.

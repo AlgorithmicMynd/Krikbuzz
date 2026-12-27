@@ -18,10 +18,14 @@ export async function restoreSession(): Promise<AuthResponse | null> {
   return response.json();
 }
 
-export async function authorizedRequest(session: AuthResponse, url: string, method: string) {
+export async function authorizedRequest(session: AuthResponse, url: string, method: string, body?: unknown) {
   const send = (token: string) => fetch(url, {
     method,
-    headers: { Authorization: `Bearer ${token}` },
+    headers: {
+      Authorization: `Bearer ${token}`,
+      ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+    },
+    body: body !== undefined ? JSON.stringify(body) : undefined,
     signal: AbortSignal.timeout(10000),
   });
   const response = await send(session.token);
