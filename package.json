@@ -1,0 +1,29 @@
+{
+  "name": "krikbuzz",
+  "private": true,
+  "workspaces": ["client", "server", "shared"],
+  "overrides": {
+    "prisma@7.10.1": {
+      "mysql2": "3.27.0",
+      "@prisma/config": {
+        "effect": "3.22.6"
+      }
+    }
+  },
+  "scripts": {
+    "test": "npm test -w server",
+    "env:init": "node scripts/init-env.mjs",
+    "db:seed": "npm run db:seed -w server",
+    "dev": "concurrently --kill-others --names api,web \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w server && npm run build -w client",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:generate": "npm run db:generate -w server",
+    "db:migrate": "npm run db:migrate -w server",
+    "db:check": "npm run db:check -w server"
+  },
+  "devDependencies": {
+    "concurrently": "^9",
+    "typescript": "^5.9"
+  }
+}

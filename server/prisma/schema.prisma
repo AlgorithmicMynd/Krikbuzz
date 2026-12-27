@@ -1,0 +1,126 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  fan
+  admin
+}
+
+model User {
+  id           String           @id @default(uuid()) @db.Uuid
+  email        String           @unique @db.VarChar(254)
+  name         String           @db.VarChar(80)
+  passwordHash String
+  sessions     RefreshSession[]
+  role         Role             @default(fan)
+  createdAt    DateTime         @default(now()) @db.Timestamptz(3)
+}
+
+model RefreshSession {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  expiresAt DateTime @db.Timestamptz(3)
+
+  @@index([userId, expiresAt])
+}
+
+model Match {
+  id         String     @id
+  lastSeq    Int        @default(0)
+  nextTickAt DateTime   @default(now()) @db.Timestamptz(3)
+  teams      Team[]
+  cycles     MatchRun[]
+}
+
+model Team {
+  id       Int      @id @default(autoincrement())
+  matchId  String
+  match    Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  name     String
+  batOrder Int
+  players  Player[]
+
+  @@unique([matchId, batOrder])
+}
+
+model Player {
+  id       Int    @id @default(autoincrement())
+  teamId   Int
+  team     Team   @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  name     String
+  position Int
+  batting  Ball[] @relation("Batting")
+  bowling  Ball[] @relation("Bowling")
+
+  @@unique([teamId, position])
+}
+
+model MatchRun {
+  matchId String
+  match   Match     @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  cycle   Int
+  result  String?
+  innings Innings[]
+
+  @@id([matchId, cycle])
+}
+
+model Innings {
+  matchId    String
+  cycle      Int
+  run        MatchRun @relation(fields: [matchId, cycle], references: [matchId, cycle], onDelete: Cascade)
+  number     Int
+  target     Int?
+  runs       Int      @default(0)
+  wickets    Int      @default(0)
+  legalBalls Int      @default(0)
+  striker    Int      @default(0)
+  partner    Int      @default(1)
+  freeHit    Boolean  @default(false)
+  complete   Boolean  @default(false)
+  balls      Ball[]
+
+  @@id([matchId, cycle, number])
+}
+
+model Ball {
+  matchId    String
+  seq        Int
+  cycle      Int
+  innings    Int
+  period     Innings  @relation(fields: [matchId, cycle, innings], references: [matchId, cycle, number], onDelete: Cascade)
+  over       Int
+  ball       Int
+  batterId   Int
+  batter     Player   @relation("Batting", fields: [batterId], references: [id])
+  bowlerId   Int
+  bowler     Player   @relation("Bowling", fields: [bowlerId], references: [id])
+  runs       Int
+  batRuns    Int
+  extra      Extra?
+  isWicket   Boolean
+  isLegal    Boolean
+  freeHit    Boolean
+  score      Int
+  wickets    Int
+  legalBalls Int
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  @@id([matchId, seq])
+  @@index([matchId, cycle, innings, over])
+}
+
+enum Extra {
+  wide
+  noBall
+}

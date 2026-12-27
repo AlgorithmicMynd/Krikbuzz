@@ -1,0 +1,39 @@
+{
+  "name": "@krikbuzz/server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "dev": "tsx watch --env-file=../.env src/index.ts",
+    "build": "tsc",
+    "start": "node --env-file-if-exists=../.env dist/index.js",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "prisma db seed",
+    "db:check": "tsx --env-file=../.env src/check-db.ts"
+  },
+  "dependencies": {
+    "@krikbuzz/shared": "*",
+    "@prisma/adapter-pg": "^7",
+    "@prisma/client": "^7",
+    "bcrypt": "^6",
+    "express": "^5",
+    "jsonwebtoken": "^9",
+    "pg": "^8",
+    "ws": "^8.23.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "^6",
+    "@types/express": "^5",
+    "@types/jsonwebtoken": "^9",
+    "@types/node": "^26",
+    "@types/supertest": "^7",
+    "@types/ws": "^8.18.2",
+    "dotenv": "^17",
+    "prisma": "^7",
+    "supertest": "^7",
+    "tsx": "^4",
+    "vitest": "^4"
+  }
+}

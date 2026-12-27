@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@layer components {
+  body {
+    background: #f3f5ed;
+  }
+  .score-panel {
+    background:
+      repeating-radial-gradient(ellipse 65% 110% at 112% 45%, transparent 0 14%, #d9ffb318 14.2% 14.4%, transparent 14.6% 18%),
+      linear-gradient(110deg, #042e26 25%, #00644e);
+  }
+  .delivery {
+    @apply grid size-9 shrink-0 place-items-center rounded-full bg-lime-100 font-bold text-emerald-950;
+  }
+  .wicket {
+    @apply bg-red-100 text-red-800;
+  }
+  label {
+    @apply block text-sm font-semibold;
+  }
+  input {
+    @apply mt-1 block w-full rounded-xl border border-slate-300 px-4 py-3 text-base font-normal;
+  }
+  button {
+    @apply cursor-pointer disabled:cursor-wait disabled:opacity-60;
+  }
+  .primary {
+    @apply w-full rounded-xl bg-lime-300 px-5 py-3 font-bold hover:bg-lime-400;
+  }
+  .secondary {
+    @apply w-full py-1 text-sm font-semibold text-emerald-800 underline underline-offset-4;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-emerald-700;
+  }
+}
+
+.cricket-ball {
+  background: radial-gradient(circle at 30% 24%, #ff8170, #d43232 55%, #89192b);
+  transform: rotate(-32deg);
+}
+
+.cricket-ball::after {
+  content: "";
+  position: absolute;
+  inset: -5% 39%;
+  border-inline: 2px dashed #fff4db;
+  border-radius: 50%;
+}
